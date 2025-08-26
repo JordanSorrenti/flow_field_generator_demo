@@ -61,6 +61,12 @@ int main() {
 
   grid_texture = new GridTexture(grid_buffer->width, grid_buffer->height,
                                  grid_buffer->buffer);
+  {
+    unsigned char texel1 = grid_texture->getTexel(0, 0);
+    unsigned char texel2 = grid_texture->getTexel(1, 1);
+    printf("texel 0,0: %u\n", texel1);
+    printf("texel 1,1: %u\n", texel2);
+  }
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
 #else

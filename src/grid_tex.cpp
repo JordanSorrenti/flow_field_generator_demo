@@ -28,8 +28,21 @@ void GridTexture::clear(float clear_r, float clear_g, float clear_b,
 }
 
 unsigned char GridTexture::getTexel(int x, int y) const {
-  // TODO
-  return 0;
+  unsigned int tex_framebuffer;
+  unsigned char texel;
+  glGenFramebuffers(1, &tex_framebuffer);
+
+  glBindFramebuffer(GL_FRAMEBUFFER, tex_framebuffer);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         texture, 0);
+
+  glReadBuffer(GL_COLOR_ATTACHMENT0);
+  glReadPixels(x, y, 1, 1, GL_RED, GL_UNSIGNED_BYTE, (void *)&texel);
+
+  glReadBuffer(GL_BACK);
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glDeleteFramebuffers(1, &tex_framebuffer);
+  return texel;
 }
 void GridTexture::setTexel(int x, int y, unsigned char texel_data) {
   glActiveTexture(GL_TEXTURE0);
