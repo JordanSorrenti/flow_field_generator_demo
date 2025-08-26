@@ -7,6 +7,8 @@ struct GridDrawer final {
 
   GridDrawer();
   ~GridDrawer();
+  void changeColors(float alive_r, float alive_g, float alive_b, float alive_a,
+                    float dead_r, float dead_g, float dead_b, float dead_a);
   void draw(unsigned int grid_texture) const;
 };
 

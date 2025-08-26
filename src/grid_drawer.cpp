@@ -31,13 +31,11 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
       "in vec2 uv;\n"
       "out vec4 frag_color;\n"
       "uniform sampler2D grid_tex;\n"
-      "uniform vec3 alive_color;\n"
-      "uniform vec3 dead_color;\n"
+      "uniform vec4 alive_color;\n"
+      "uniform vec4 dead_color;\n"
       "void main(){\n"
-      //"\tvec3 dead_color = vec3(0.0,0.0,0.0);\n"
-      //"\tvec3 alive_color = vec3(1.0,1.0,1.0);\n"
       "\tfloat aliveness = texture(grid_tex, uv).r;\n"
-      "\tfrag_color = vec4(mix(dead_color, alive_color, aliveness),1.0);\n"
+      "\tfrag_color = mix(dead_color, alive_color, aliveness);\n"
       "}\n";
 
   {
@@ -81,19 +79,45 @@ GridDrawer::GridDrawer() {
   alive_color[0] = 1.0;
   alive_color[1] = 1.0;
   alive_color[2] = 1.0;
-  glUniform3f(glGetUniformLocation(prog, "alive_color"), alive_color[0],
-              alive_color[1], alive_color[2]);
+  alive_color[3] = 1.0;
+  glUniform4f(glGetUniformLocation(prog, "alive_color"), alive_color[0],
+              alive_color[1], alive_color[2], alive_color[3]);
   dead_color[0] = 0.0;
   dead_color[1] = 0.0;
   dead_color[2] = 0.0;
-  glUniform3f(glGetUniformLocation(prog, "dead_color"), dead_color[0],
-              dead_color[1], dead_color[2]);
+  dead_color[3] = 1.0;
+  glUniform4f(glGetUniformLocation(prog, "dead_color"), dead_color[0],
+              dead_color[1], dead_color[2], dead_color[3]);
 }
 
 GridDrawer::~GridDrawer() {
   glDeleteProgram(prog);
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
+}
+
+void GridDrawer::changeColors(float alive_r, float alive_g, float alive_b,
+                              float alive_a, float dead_r, float dead_g,
+                              float dead_b, float dead_a) {
+  // wrapped in check because changing gl state is costly
+  if (alive_r != alive_color[0] || alive_g != alive_color[1] ||
+      alive_b != alive_color[2] || alive_a != alive_color[3] ||
+      dead_r != dead_color[0] || dead_g != dead_color[1] ||
+      dead_b != dead_color[2] || dead_a != dead_color[3]) {
+    glUseProgram(prog);
+    alive_color[0] = alive_r;
+    alive_color[1] = alive_g;
+    alive_color[2] = alive_b;
+    alive_color[3] = alive_a;
+    glUniform4f(glGetUniformLocation(prog, "alive_color"), alive_color[0],
+                alive_color[1], alive_color[2], alive_color[3]);
+    dead_color[0] = dead_r;
+    dead_color[1] = dead_g;
+    dead_color[2] = dead_b;
+    dead_color[3] = dead_a;
+    glUniform4f(glGetUniformLocation(prog, "dead_color"), dead_color[0],
+                dead_color[1], dead_color[2], dead_color[3]);
+  }
 }
 
 void GridDrawer::draw(unsigned int grid_texture) const {

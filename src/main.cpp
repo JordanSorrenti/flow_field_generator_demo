@@ -152,8 +152,20 @@ void main_loop() {
   ImGui::Render();
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
-  if (grid_texture != 0)
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  if (grid_texture != 0) {
+    gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+    gdraw->draw(grid_texture->texture);
+  }
+  if (grid_texture != 0) {
+    gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+    gdraw->draw(grid_texture->texture);
+  }
+  if (dist_grid_texture != 0) {
+    gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
     gdraw->draw(dist_grid_texture->texture);
+  }
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
