@@ -1,4 +1,5 @@
 
+#include "dist_field.hpp"
 #include "grid_buffer.hpp"
 #include "grid_drawer.hpp"
 #include "grid_tex.hpp"
@@ -70,6 +71,32 @@ int main() {
     printf("texel 0,0: %u\n", texel1);
     printf("texel 1,1: %u\n", texel2);
   }
+
+  {
+    unsigned int *dist_field = (unsigned int *)malloc(
+        sizeof(unsigned int) * grid_buffer->width * grid_buffer->height);
+    generateDistField(grid_buffer->buffer, grid_buffer->width,
+                      grid_buffer->height, 0, 0, dist_field);
+    // debug draw
+    const char dist_chars[] =
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const char invalid_char[] = "#";
+    unsigned int dist_char_amount = sizeof(dist_chars) - 1;
+    for (int y = 0; y < grid_buffer->height; y++) {
+      for (int x = 0; x < grid_buffer->width; x++) {
+        unsigned int dist = dist_field[grid_buffer->getIdxForCoord(x, y)];
+        if (dist == ((unsigned int)~dist)) {
+          printf(invalid_char);
+        } else {
+          if (dist > dist_char_amount)
+            dist = dist_char_amount;
+          printf("%c", dist_chars[dist]);
+        }
+      }
+      printf("\n");
+    }
+  }
+
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
 #else
