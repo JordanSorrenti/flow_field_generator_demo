@@ -28,6 +28,7 @@ const int MAX_GRID_DIMENSION = 2048;
 const int MAX_GRID_DIMENSION = 4096;
 #endif
 
+int screen_width = 720, screen_height = 480;
 SDL_Window *window;
 SDL_GLContext glcontext;
 GridDrawer *gdraw;
@@ -44,7 +45,9 @@ int main() {
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
   SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 
-  window = SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
+  window =
+      SDL_CreateWindow("sdl3_dist_flow_field_gen", screen_width, screen_height,
+                       SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
   glcontext = SDL_GL_CreateContext(window);
 
   gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
@@ -84,6 +87,10 @@ void main_loop() {
   while (SDL_PollEvent(&event)) {
     ImGui_ImplSDL3_ProcessEvent(&event);
     switch (event.type) {
+    case SDL_EVENT_WINDOW_RESIZED:
+      screen_width = event.window.data1;
+      screen_height = event.window.data2;
+      break;
     case SDL_EVENT_QUIT:
 #ifdef __EMSCRIPTEN__
       emscripten_cancel_main_loop(); /* this should "kill" the app. */
@@ -100,7 +107,7 @@ void main_loop() {
 
   ImGui::ShowDemoWindow();
 
-  glViewport(0, 0, 720, 480);
+  glViewport(0, 0, screen_width, screen_height);
   ImGui::Render();
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
