@@ -74,13 +74,14 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
 }
 
 GridDrawer::GridDrawer() { setup_grid_gl(prog, vbo, vao); }
+
 GridDrawer::~GridDrawer() {
   glDeleteProgram(prog);
   glDeleteVertexArrays(1, &vao);
   glDeleteBuffers(1, &vbo);
 }
 
-void GridDrawer::draw(unsigned int grid_texture) {
+void GridDrawer::draw(unsigned int grid_texture) const {
   glUseProgram(prog);
   glBindVertexArray(vao);
   glActiveTexture(GL_TEXTURE0);

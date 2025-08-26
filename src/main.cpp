@@ -1,5 +1,6 @@
 
 #include "grid_drawer.hpp"
+#include "grid_tex.hpp"
 #include "imgui.h"
 #include "imgui_impl_opengl3.h"
 #include "imgui_impl_sdl3.h"
@@ -53,7 +54,11 @@ int main() {
 
   gdraw = new GridDrawer();
 
-  grid_texture = 0;
+  grid_texture = newGridTexture(16, 16, NULL);
+  clearGridTexture(grid_texture);
+  setGridTexel(grid_texture, 2, 2, 255);
+  setGridTexel(grid_texture, 5, 5, 255);
+  setGridTexel(grid_texture, 9, 9, 255);
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
 #else
@@ -91,8 +96,8 @@ void main_loop() {
   ImGui::Render();
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
-  // if (sim_active)
-  // gdraw->draw(grid_texture);
+  if (grid_texture != 0)
+    gdraw->draw(grid_texture);
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
