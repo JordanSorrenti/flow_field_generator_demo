@@ -62,6 +62,10 @@ int main() {
 
   grid_buffer = new GridBuffer(16, 16);
   grid_buffer->clearRect(1, 1, 14, 14, 255);
+  grid_buffer->setValue(14, 3, 0);
+  grid_buffer->setValue(13, 3, 0);
+  grid_buffer->setValue(12, 3, 0);
+  grid_buffer->setValue(11, 3, 0);
 
   grid_texture = new GridTexture(grid_buffer->width, grid_buffer->height,
                                  grid_buffer->buffer);
@@ -82,14 +86,14 @@ int main() {
         "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     const char invalid_char[] = "#";
     unsigned int dist_char_amount = sizeof(dist_chars) - 1;
-    for (int y = 0; y < grid_buffer->height; y++) {
+    for (int y = grid_buffer->height - 1; y >= 0; y--) {
       for (int x = 0; x < grid_buffer->width; x++) {
         unsigned int dist = dist_field[grid_buffer->getIdxForCoord(x, y)];
-        if (dist == ((unsigned int)~dist)) {
+        if (dist == ((unsigned int)~(unsigned int)0)) {
           printf(invalid_char);
         } else {
           if (dist > dist_char_amount)
-            dist = dist_char_amount;
+            dist = dist_char_amount - 1;
           printf("%c", dist_chars[dist]);
         }
       }

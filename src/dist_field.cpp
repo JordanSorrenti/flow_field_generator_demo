@@ -2,6 +2,7 @@
 
 #define MAX_GRID_DIM 4096
 #define GRID_DIST_NULL ((unsigned int)~(unsigned int)0)
+#define GRID_DIST_UNVISITED (((unsigned int)~(unsigned int)0) - 1)
 
 // functions return idx if the same (should not affect output if ignored
 static unsigned int _idx_above(unsigned int width, unsigned int height,
@@ -51,7 +52,10 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
   idx_queue[coord_back_idx++] = goal_idx;
 
   for (int i = 0; i < width * height; i++) {
-    out_buffer[i] = GRID_DIST_NULL;
+    if (buffer[i] == 255)
+      out_buffer[i] = GRID_DIST_NULL;
+    else
+      out_buffer[i] = GRID_DIST_UNVISITED;
   }
   out_buffer[goal_idx] = 0;
 
@@ -70,7 +74,7 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
     for (int i = 0; i < 4; i++) {
       unsigned int neighbor_idx = neighbor_idxs[i];
       unsigned int neighbor_val = out_buffer[neighbor_idx];
-      if (neighbor_val > next_val) {
+      if (neighbor_val != GRID_DIST_NULL && neighbor_val > next_val) {
         out_buffer[neighbor_idx] = next_val;
         idx_queue[coord_back_idx++] = neighbor_idx;
       }
