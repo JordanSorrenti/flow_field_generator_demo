@@ -1,4 +1,5 @@
 
+#include "grid_buffer.hpp"
 #include "grid_drawer.hpp"
 #include "grid_tex.hpp"
 #include "imgui.h"
@@ -32,6 +33,7 @@ SDL_GLContext glcontext;
 GridDrawer *gdraw;
 unsigned int grid_texture;
 int should_quit;
+GridBuffer *grid_buffer;
 
 void main_loop();
 
@@ -54,11 +56,11 @@ int main() {
 
   gdraw = new GridDrawer();
 
-  grid_texture = newGridTexture(16, 16, NULL);
-  clearGridTexture(grid_texture);
-  setGridTexel(grid_texture, 2, 2, 255);
-  setGridTexel(grid_texture, 5, 5, 255);
-  setGridTexel(grid_texture, 9, 9, 255);
+  grid_buffer = new GridBuffer(16, 16);
+  grid_buffer->clearRect(1, 1, 14, 14, 255);
+
+  grid_texture = newGridTexture(grid_buffer->width, grid_buffer->height,
+                                grid_buffer->buffer);
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
 #else
