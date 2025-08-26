@@ -1,16 +1,23 @@
 #ifndef GRID_TEX_H
 #define GRID_TEX_H
+#include <stdlib.h>
 
-// Texels can be null, but not automatically cleared
-unsigned int newGridTexture(int width, int height, unsigned char *texels);
+struct GridTexture final {
+  unsigned int texture;
+  int width, height;
 
-// Requires framebuffer to attach texture to, framebuffer=0 will automatically
-// create and destroy it
-void clearGridTexture(unsigned int tex, unsigned int framebuffer = 0);
+  // Texels can be null, but not automatically cleared
+  GridTexture(int width, int height, unsigned char *texels = NULL);
+  ~GridTexture();
 
-void setGridTexel(unsigned int tex, int x, int y, unsigned char texel_data);
+  void clear(float clear_r = 0.0, float clear_g = 0.0, float clear_b = 0.0,
+             float clear_a = 0.0);
 
-void setGridTexelAll(unsigned int tex, int width, int height,
-                     unsigned char *texels_data);
+  unsigned char getTexel(int x, int y) const;
+  void setTexel(int x, int y, unsigned char texel_data);
+
+  void getTexelsToBuffer(unsigned char *out_texels) const;
+  void setTexelAll(unsigned char *texels_data);
+};
 
 #endif

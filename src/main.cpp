@@ -31,9 +31,9 @@ const int MAX_GRID_DIMENSION = 4096;
 SDL_Window *window;
 SDL_GLContext glcontext;
 GridDrawer *gdraw;
-unsigned int grid_texture;
 int should_quit;
 GridBuffer *grid_buffer;
+GridTexture *grid_texture;
 
 void main_loop();
 
@@ -59,8 +59,8 @@ int main() {
   grid_buffer = new GridBuffer(16, 16);
   grid_buffer->clearRect(1, 1, 14, 14, 255);
 
-  grid_texture = newGridTexture(grid_buffer->width, grid_buffer->height,
-                                grid_buffer->buffer);
+  grid_texture = new GridTexture(grid_buffer->width, grid_buffer->height,
+                                 grid_buffer->buffer);
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
 #else
@@ -99,7 +99,7 @@ void main_loop() {
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
   if (grid_texture != 0)
-    gdraw->draw(grid_texture);
+    gdraw->draw(grid_texture->texture);
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
