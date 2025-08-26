@@ -81,3 +81,19 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
     }
   }
 }
+
+void distFieldToByteGrid(const unsigned int *dist_field, int width, int height,
+                         unsigned char *out_byte_grid, unsigned int max_dist) {
+  unsigned int idx_count = width * height;
+  for (int i = 0; i < idx_count; i++) {
+    unsigned int raw_dist = dist_field[i];
+    unsigned char texel_val;
+    if (raw_dist > 255)
+      texel_val = 255;
+    else
+      texel_val = raw_dist;
+    // flip distance so 0 is max dist
+    texel_val = ~(unsigned char)texel_val;
+    out_byte_grid[i] = texel_val;
+  }
+}

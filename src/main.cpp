@@ -35,7 +35,9 @@ SDL_GLContext glcontext;
 GridDrawer *gdraw;
 int should_quit;
 GridBuffer *grid_buffer;
+GridBuffer *dist_grid_buffer;
 GridTexture *grid_texture;
+GridTexture *dist_grid_texture;
 
 void main_loop();
 
@@ -81,6 +83,13 @@ int main() {
         sizeof(unsigned int) * grid_buffer->width * grid_buffer->height);
     generateDistField(grid_buffer->buffer, grid_buffer->width,
                       grid_buffer->height, 0, 0, dist_field);
+    dist_grid_buffer = new GridBuffer(grid_buffer->width, grid_buffer->height);
+    distFieldToByteGrid(dist_field, grid_buffer->width, grid_buffer->height,
+                        dist_grid_buffer->buffer);
+    dist_grid_texture =
+        new GridTexture(dist_grid_buffer->width, dist_grid_buffer->height,
+                        dist_grid_buffer->buffer);
+
     // debug draw
     const char dist_chars[] =
         "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -99,6 +108,7 @@ int main() {
       }
       printf("\n");
     }
+    free(dist_field);
   }
 
 #ifdef __EMSCRIPTEN__
@@ -143,7 +153,7 @@ void main_loop() {
   glClearColor(1.0, 0.0, 0.0, 1.0);
   glClear(GL_COLOR_BUFFER_BIT);
   if (grid_texture != 0)
-    gdraw->draw(grid_texture->texture);
+    gdraw->draw(dist_grid_texture->texture);
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
