@@ -12,6 +12,8 @@ GridTexture::GridTexture(int width, int height, unsigned char *texels) {
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 }
 
+GridTexture::~GridTexture() { glDeleteTextures(1, &texture); }
+
 void GridTexture::clear(float clear_r, float clear_g, float clear_b,
                         float clear_a) {
   unsigned int tex_framebuffer;

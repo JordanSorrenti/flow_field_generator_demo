@@ -10,6 +10,7 @@
 #include <SDL3/SDL_init.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
+#include <cassert>
 #include <cstdio>
 #include <glad/glad.h>
 #include <stdlib.h>
@@ -20,8 +21,6 @@
 #include <SDL3/SDL_main.h>
 #endif
 
-int size[2] = {64, 64};
-
 const int MIN_GRID_DIMENSION = 16;
 #ifdef __EMSCRIPTEN__
 const int MAX_GRID_DIMENSION = 2048;
@@ -29,15 +28,100 @@ const int MAX_GRID_DIMENSION = 2048;
 const int MAX_GRID_DIMENSION = 4096;
 #endif
 
+enum app_state {
+  APP_STATE_CREATE_GRID,
+  APP_STATE_VIEW_GRID,
+};
+
+int size[2] = {64, 64};
+int goal[2] = {63, 63};
+enum app_state current_app_state = APP_STATE_CREATE_GRID;
+GridBuffer *grid_buffer;
+GridBuffer *dist_grid_buffer;
+GridTexture *grid_texture;
+GridTexture *dist_grid_texture;
+unsigned int *dist_field;
+
+void app_create_grid() {
+  assert(current_app_state == APP_STATE_CREATE_GRID);
+  grid_buffer = new GridBuffer(size[0], size[1]);
+  dist_grid_buffer = new GridBuffer(size[0], size[1]);
+  dist_field = (unsigned int *)malloc(sizeof(unsigned int) * size[0] * size[1]);
+  // if (goal[0] >= size[0])
+  goal[0] = size[0] - 1;
+  // if (goal[1] >= size[1])
+  goal[1] = size[1] - 1;
+
+  // fill in centre tiles (might change later)
+  grid_buffer->clearRect(1, 1, size[0] - 2, size[1] - 2, 255);
+  generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
+                    dist_field);
+  distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer);
+
+  grid_texture = new GridTexture(size[0], size[1], grid_buffer->buffer);
+  dist_grid_texture =
+      new GridTexture(size[0], size[1], dist_grid_buffer->buffer);
+
+  current_app_state = APP_STATE_VIEW_GRID;
+}
+
+void app_destroy_grid() {
+  assert(current_app_state == APP_STATE_VIEW_GRID);
+
+  delete grid_buffer;
+  delete dist_grid_buffer;
+  delete grid_texture;
+  delete dist_grid_texture;
+  free(dist_field);
+
+  current_app_state = APP_STATE_CREATE_GRID;
+}
+
+void imgui_create_window() {
+  if (!ImGui::Begin("Create window")) {
+    ImGui::End();
+    return;
+  }
+  if (ImGui::InputInt2("width, height", size)) {
+    for (int i = 0; i < 2; i++) {
+      if (size[i] < MIN_GRID_DIMENSION)
+        size[i] = MIN_GRID_DIMENSION;
+      else if (size[i] > MAX_GRID_DIMENSION)
+        size[i] = MAX_GRID_DIMENSION;
+    }
+  }
+  if (ImGui::Button("Create")) {
+    app_create_grid();
+  }
+  ImGui::End();
+}
+void imgui_view_window() {
+  if (!ImGui::Begin("View window")) {
+    ImGui::End();
+    return;
+  }
+  if (ImGui::Button("Exit")) {
+    app_destroy_grid();
+  }
+  ImGui::End();
+}
+
+void imgui_app_state() {
+  switch (current_app_state) {
+  case APP_STATE_CREATE_GRID:
+    imgui_create_window();
+    break;
+  case APP_STATE_VIEW_GRID:
+    imgui_view_window();
+    break;
+  }
+}
+
 int screen_width = 720, screen_height = 480;
 SDL_Window *window;
 SDL_GLContext glcontext;
 GridDrawer *gdraw;
 int should_quit;
-GridBuffer *grid_buffer;
-GridBuffer *dist_grid_buffer;
-GridTexture *grid_texture;
-GridTexture *dist_grid_texture;
 
 void main_loop();
 
@@ -62,34 +146,7 @@ int main() {
 
   gdraw = new GridDrawer();
 
-  grid_buffer = new GridBuffer(16, 16);
-  grid_buffer->clearRect(1, 1, 14, 14, 255);
-  grid_buffer->setValue(14, 3, 0);
-  grid_buffer->setValue(13, 3, 0);
-  grid_buffer->setValue(12, 3, 0);
-  grid_buffer->setValue(11, 3, 0);
-
-  grid_texture = new GridTexture(grid_buffer->width, grid_buffer->height,
-                                 grid_buffer->buffer);
-  {
-    unsigned char texel1 = grid_texture->getTexel(0, 0);
-    unsigned char texel2 = grid_texture->getTexel(1, 1);
-    printf("texel 0,0: %u\n", texel1);
-    printf("texel 1,1: %u\n", texel2);
-  }
-
-  {
-    unsigned int *dist_field = (unsigned int *)malloc(
-        sizeof(unsigned int) * grid_buffer->width * grid_buffer->height);
-    generateDistField(grid_buffer->buffer, grid_buffer->width,
-                      grid_buffer->height, 0, 0, dist_field);
-    dist_grid_buffer = new GridBuffer(grid_buffer->width, grid_buffer->height);
-    distFieldToByteGrid(dist_field, grid_buffer->width, grid_buffer->height,
-                        dist_grid_buffer->buffer, 30);
-    dist_grid_texture =
-        new GridTexture(dist_grid_buffer->width, dist_grid_buffer->height,
-                        dist_grid_buffer->buffer);
-
+  /*
     // debug draw
     const char dist_chars[] =
         "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -108,8 +165,7 @@ int main() {
       }
       printf("\n");
     }
-    free(dist_field);
-  }
+        */
 
 #ifdef __EMSCRIPTEN__
   emscripten_set_main_loop(main_loop, 0, 1);
@@ -147,6 +203,7 @@ void main_loop() {
   ImGui::NewFrame();
 
   ImGui::ShowDemoWindow();
+  imgui_app_state();
 
   glViewport(0, 0, screen_width, screen_height);
   ImGui::Render();
@@ -154,13 +211,15 @@ void main_loop() {
   glClear(GL_COLOR_BUFFER_BIT);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  if (grid_texture != 0) {
-    gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
-    gdraw->draw(grid_texture->texture);
-  }
-  if (dist_grid_texture != 0) {
-    gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
-    gdraw->draw(dist_grid_texture->texture);
+  if (current_app_state == APP_STATE_VIEW_GRID) {
+    if (grid_texture != 0) {
+      gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+      gdraw->draw(grid_texture->texture);
+    }
+    if (dist_grid_texture != 0) {
+      gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
+      gdraw->draw(dist_grid_texture->texture);
+    }
   }
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
