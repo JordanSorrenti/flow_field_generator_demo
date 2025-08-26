@@ -51,7 +51,7 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
   unsigned int goal_idx = goal_y * width + goal_x;
   idx_queue[coord_back_idx++] = goal_idx;
 
-  for (int i = 0; i < width * height; i++) {
+  for (unsigned int i = 0; i < width * height; i++) {
     if (buffer[i] == 255)
       out_buffer[i] = GRID_DIST_NULL;
     else
@@ -85,13 +85,16 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
 void distFieldToByteGrid(const unsigned int *dist_field, int width, int height,
                          unsigned char *out_byte_grid, unsigned int max_dist) {
   unsigned int idx_count = width * height;
-  for (int i = 0; i < idx_count; i++) {
+  for (unsigned int i = 0; i < idx_count; i++) {
     unsigned int raw_dist = dist_field[i];
-    unsigned char texel_val;
-    if (raw_dist > 255)
-      texel_val = 255;
+    float dist;
+    if (raw_dist > max_dist)
+      dist = max_dist;
     else
-      texel_val = raw_dist;
+      dist = raw_dist;
+    dist /= max_dist;
+    dist *= 255;
+    unsigned char texel_val = dist;
     // flip distance so 0 is max dist
     texel_val = ~(unsigned char)texel_val;
     out_byte_grid[i] = texel_val;

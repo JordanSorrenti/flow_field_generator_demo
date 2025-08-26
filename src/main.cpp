@@ -85,7 +85,7 @@ int main() {
                       grid_buffer->height, 0, 0, dist_field);
     dist_grid_buffer = new GridBuffer(grid_buffer->width, grid_buffer->height);
     distFieldToByteGrid(dist_field, grid_buffer->width, grid_buffer->height,
-                        dist_grid_buffer->buffer);
+                        dist_grid_buffer->buffer, 30);
     dist_grid_texture =
         new GridTexture(dist_grid_buffer->width, dist_grid_buffer->height,
                         dist_grid_buffer->buffer);
