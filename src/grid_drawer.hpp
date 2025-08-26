@@ -3,6 +3,7 @@
 
 struct GridDrawer final {
   unsigned int prog, vbo, vao;
+  float alive_color[4], dead_color[4];
 
   GridDrawer();
   ~GridDrawer();
