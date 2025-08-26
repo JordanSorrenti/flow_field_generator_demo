@@ -158,10 +158,6 @@ void main_loop() {
     gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
     gdraw->draw(grid_texture->texture);
   }
-  if (grid_texture != 0) {
-    gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
-    gdraw->draw(grid_texture->texture);
-  }
   if (dist_grid_texture != 0) {
     gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
     gdraw->draw(dist_grid_texture->texture);
