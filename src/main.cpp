@@ -1,0 +1,98 @@
+
+#include "grid_drawer.hpp"
+#include "imgui.h"
+#include "imgui_impl_opengl3.h"
+#include "imgui_impl_sdl3.h"
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_init.h>
+#include <SDL3/SDL_timer.h>
+#include <SDL3/SDL_video.h>
+#include <cstdio>
+#include <glad/glad.h>
+#include <stdlib.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#else
+#include <SDL3/SDL_main.h>
+#endif
+
+int size[2] = {64, 64};
+
+const int MIN_GRID_DIMENSION = 16;
+#ifdef __EMSCRIPTEN__
+const int MAX_GRID_DIMENSION = 2048;
+#else
+const int MAX_GRID_DIMENSION = 4096;
+#endif
+
+SDL_Window *window;
+SDL_GLContext glcontext;
+GridDrawer *gdraw;
+unsigned int grid_texture;
+int should_quit;
+
+void main_loop();
+
+int main() {
+  SDL_Init(SDL_INIT_VIDEO);
+
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+  SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+
+  window = SDL_CreateWindow("sdl3_game_of_life", 720, 480, SDL_WINDOW_OPENGL);
+  glcontext = SDL_GL_CreateContext(window);
+
+  gladLoadGLLoader((void *(*)(const char *))SDL_GL_GetProcAddress);
+
+  ImGui::CreateContext();
+
+  ImGui_ImplSDL3_InitForOpenGL(window, glcontext);
+  ImGui_ImplOpenGL3_Init();
+
+  gdraw = new GridDrawer();
+
+  grid_texture = 0;
+#ifdef __EMSCRIPTEN__
+  emscripten_set_main_loop(main_loop, 0, 1);
+#else
+  should_quit = 0;
+  while (!should_quit) {
+    main_loop();
+  }
+#endif
+
+  return 0;
+}
+
+void main_loop() {
+  SDL_Event event;
+  while (SDL_PollEvent(&event)) {
+    ImGui_ImplSDL3_ProcessEvent(&event);
+    switch (event.type) {
+    case SDL_EVENT_QUIT:
+#ifdef __EMSCRIPTEN__
+      emscripten_cancel_main_loop(); /* this should "kill" the app. */
+#else
+      should_quit = 1;
+#endif
+      break;
+    }
+  }
+
+  ImGui_ImplOpenGL3_NewFrame();
+  ImGui_ImplSDL3_NewFrame();
+  ImGui::NewFrame();
+
+  ImGui::ShowDemoWindow();
+
+  glViewport(0, 0, 720, 480);
+  ImGui::Render();
+  glClearColor(1.0, 0.0, 0.0, 1.0);
+  glClear(GL_COLOR_BUFFER_BIT);
+  // if (sim_active)
+  // gdraw->draw(grid_texture);
+  ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+  SDL_GL_SwapWindow(window);
+}
