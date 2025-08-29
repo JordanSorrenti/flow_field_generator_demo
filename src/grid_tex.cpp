@@ -10,6 +10,8 @@ GridTexture::GridTexture(int width, int height, unsigned char *texels) {
   glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  this->width = width;
+  this->height = height;
 }
 
 GridTexture::~GridTexture() { glDeleteTextures(1, &texture); }
