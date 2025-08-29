@@ -19,8 +19,9 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
                          "void main(){\n"
                          "\tuv = vert_uv;\n"
                          "\tvec2 pos = vert_uv - offset;\n"
-                         "\tgl_Position = vec4((pos * "
-                         "vec2(2.0,2.0))-vec2(1.0,1.0), 0.0, 1.0);\n"
+                         "\tvec2 snorm_pos = pos * vec2(2.0) - vec2(1.0);\n"
+                         "\tvec2 zoomed_snorm_pos = snorm_pos * zoom;\n"
+                         "\tgl_Position = vec4(zoomed_snorm_pos, 0.0, 1.0);\n"
                          "}\n";
 
   const char *frag_str =
@@ -91,6 +92,12 @@ GridDrawer::GridDrawer() {
   dead_color[3] = 1.0;
   glUniform4f(glGetUniformLocation(prog, "dead_color"), dead_color[0],
               dead_color[1], dead_color[2], dead_color[3]);
+  zoom[0] = 1.0;
+  zoom[1] = 1.0;
+  offset[0] = 0.0;
+  offset[1] = 0.0;
+  glUniform2f(glGetUniformLocation(prog, "zoom"), zoom[0], zoom[1]);
+  glUniform2f(glGetUniformLocation(prog, "offset"), offset[0], offset[1]);
 }
 
 GridDrawer::~GridDrawer() {
