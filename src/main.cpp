@@ -1,5 +1,6 @@
 
 #include "dist_field.hpp"
+#include "flow_drawer.hpp"
 #include "flow_field.hpp"
 #include "grid_buffer.hpp"
 #include "grid_drawer.hpp"
@@ -43,6 +44,7 @@ GridBuffer *flow_grid_buffer;
 GridTexture *grid_texture;
 GridTexture *dist_grid_texture;
 unsigned int *dist_field;
+FlowDrawer *flow_drawer;
 
 void app_create_grid() {
   assert(current_app_state == APP_STATE_CREATE_GRID);
@@ -151,6 +153,8 @@ int main() {
 
   gdraw = new GridDrawer();
 
+  flow_drawer = new FlowDrawer();
+
   /*
     // debug draw
     const char dist_chars[] =
@@ -226,6 +230,7 @@ void main_loop() {
       gdraw->draw(dist_grid_texture->texture);
     }
   }
+  flow_drawer->draw();
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
