@@ -41,8 +41,8 @@ enum toolbar_state {
   TOOLBAR_STATE_SET_GOAL,
 };
 
-int size[2] = {64, 64};
-int goal[2] = {63, 63};
+int size[2] = {16, 16};
+int goal[2] = {15, 15};
 enum app_state current_app_state = APP_STATE_CREATE_GRID;
 enum toolbar_state current_toolbar_state = TOOLBAR_STATE_SET_FILLED;
 GridBuffer *grid_buffer;
@@ -54,6 +54,28 @@ unsigned int *dist_field;
 FlowDrawer *flow_drawer;
 bool show_dist_field = true;
 bool show_flow_field = true;
+bool update_grid_required;
+
+void app_update_grid() {
+  generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
+                    dist_field);
+  unsigned int highest_dist = 0;
+  for (unsigned int i = 0; i < (size[0] * size[1]); i++) {
+    unsigned int dist = dist_field[i];
+    if (dist != GRID_DIST_NULL && dist != GRID_DIST_UNVISITED) {
+      if (dist > highest_dist)
+        highest_dist = dist;
+    }
+  }
+  distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer,
+                      highest_dist);
+  generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
+  debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
+  flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
+  grid_texture->setTexelAll(grid_buffer->buffer);
+  dist_grid_texture->setTexelAll(dist_grid_buffer->buffer);
+  update_grid_required = false;
+}
 
 void app_create_grid() {
   assert(current_app_state == APP_STATE_CREATE_GRID);
@@ -83,11 +105,11 @@ void app_create_grid() {
   generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
   debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
   flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
-
   grid_texture = new GridTexture(size[0], size[1], grid_buffer->buffer);
   dist_grid_texture =
       new GridTexture(size[0], size[1], dist_grid_buffer->buffer);
 
+  update_grid_required = false;
   current_app_state = APP_STATE_VIEW_GRID;
 }
 
@@ -166,8 +188,12 @@ void handle_grid_click(int x, int y) {
     return;
   switch (current_toolbar_state) {
   case TOOLBAR_STATE_SET_FILLED:
+    update_grid_required = true;
+    grid_buffer->setValue(x, y, 255);
     break;
   case TOOLBAR_STATE_SET_UNFILLED:
+    update_grid_required = true;
+    grid_buffer->setValue(x, y, 0);
     break;
   case TOOLBAR_STATE_SET_GOAL:
     break;
@@ -258,7 +284,9 @@ void main_loop() {
       screen_height = event.window.data2;
       break;
     case SDL_EVENT_MOUSE_BUTTON_DOWN:
-      if (current_app_state == APP_STATE_VIEW_GRID) {
+      if (ImGui::GetIO().WantCaptureMouse)
+        ;
+      else if (current_app_state == APP_STATE_VIEW_GRID) {
         if (event.button.button & SDL_BUTTON_LMASK) {
           // convert screen coord to grid
           int x = (event.button.x / screen_width) * size[0];
@@ -286,6 +314,11 @@ void main_loop() {
   ImGui::ShowDemoWindow();
   imgui_app_state();
 
+  if (current_app_state == APP_STATE_VIEW_GRID) {
+    if (update_grid_required) {
+      app_update_grid();
+    }
+  }
   glViewport(0, 0, screen_width, screen_height);
   ImGui::Render();
   glClearColor(1.0, 0.0, 0.0, 1.0);
