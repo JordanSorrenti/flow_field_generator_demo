@@ -141,5 +141,5 @@ void FlowDrawer::draw() const {
   glBindVertexArray(vao);
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, flow_tex);
-  glDrawArraysInstanced(GL_TRIANGLES, 0, 9, 16);
+  glDrawArraysInstanced(GL_TRIANGLES, 0, 9, width * height);
 }

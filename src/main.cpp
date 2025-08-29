@@ -64,6 +64,7 @@ void app_create_grid() {
   distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer);
   generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
   debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
+  flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
 
   grid_texture = new GridTexture(size[0], size[1], grid_buffer->buffer);
   dist_grid_texture =
@@ -238,8 +239,10 @@ void main_loop() {
       gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
       gdraw->draw(dist_grid_texture->texture);
     }
+    if (flow_drawer->width != 0) {
+      flow_drawer->draw();
+    }
   }
-  flow_drawer->draw();
   ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
   SDL_GL_SwapWindow(window);
 }
