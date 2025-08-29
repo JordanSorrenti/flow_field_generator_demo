@@ -306,27 +306,23 @@ void main_loop() {
           // y from sdl is pos-down, we want pos-up
           cam_y = 1.0 - cam_y;
 
-          // apply offset
-          cam_x -= offset[0];
-          cam_y -= offset[1];
-
           // to snorm
           cam_x = 2.0 * cam_x - 1.0;
           cam_y = 2.0 * cam_y - 1.0;
-
           // scale
-          cam_x *= zoom[0];
-          cam_y *= zoom[1];
-
+          cam_x /= zoom[0];
+          cam_y /= zoom[1];
           // back to unorm
-          cam_x += zoom[0];
-          cam_y += zoom[1];
+          cam_x = (cam_x + 1.0) / 2.0;
+          cam_y = (cam_y + 1.0) / 2.0;
+          // apply offset
+          cam_x += offset[0];
+          cam_y += offset[1];
 
           // convert screen coord to grid
           int x = cam_x * size[0];
           int y = cam_y * size[1];
-          // y is upside down, flip
-          // y = size[1] - y - 1;
+
           handle_grid_click(x, y);
         }
       }
