@@ -15,14 +15,20 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
 #endif
 
                          "in vec2 vert_pos;\n"
+                         "const float rotation = -0.25;\n"
                          //"out vec2 uv;\n"
                          "void main(){\n"
+                         "\tfloat rot_rad = rotation * 6.28;\n"
+                         "\tmat2 rot_mat;\n"
+                         "\trot_mat[0] = vec2(cos(rot_rad), sin(rot_rad));\n"
+                         "\trot_mat[1] = vec2(-sin(rot_rad), cos(rot_rad));\n"
+                         "\tvec2 rotated_vert_pos = rot_mat * vert_pos;\n"
                          //"\tuv = vert_uv;\n"
                          /*
  "\tgl_Position = vec4((vert_uv * "
  "vec2(2.0,2.0))-vec2(1.0,1.0), 0.0, 1.0);\n"
                          */
-                         "\tgl_Position = vec4(vert_pos, 0.0, 1.0);\n"
+                         "\tgl_Position = vec4(rotated_vert_pos, 0.0, 1.0);\n"
                          "}\n";
 
   const char *frag_str =
@@ -82,7 +88,11 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
   }
 }
 
-FlowDrawer::FlowDrawer() { setup_flow_gl(prog, vbo, vao); }
+FlowDrawer::FlowDrawer() {
+  setup_flow_gl(prog, vbo, vao);
+  width = 4;
+  height = 4;
+}
 
 FlowDrawer::~FlowDrawer() {}
 void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
