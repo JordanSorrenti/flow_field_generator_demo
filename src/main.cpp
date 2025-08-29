@@ -161,7 +161,7 @@ int main() {
         DIR_VALUES[0], DIR_VALUES[1], DIR_VALUES[2], DIR_VALUES[3],
         DIR_INVALID,   DIR_INVALID,   DIR_INVALID,   DIR_INVALID,
     };
-    flow_drawer->updateFlowTexture(flow_buffer, 4, 4);
+    flow_drawer->updateFlowTexture(flow_buffer, 3, 3);
   }
 
   /*

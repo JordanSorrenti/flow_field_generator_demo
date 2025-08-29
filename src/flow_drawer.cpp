@@ -17,8 +17,9 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
 
       "in vec2 vert_pos;\n"
       //"const float rotation = -0.25;\n"
-      "const float scale = 0.25;\n"
+      "uniform float scale;\n"
       "uniform sampler2D flow_tex;\n"
+      "uniform int dimension;\n"
       "vec2 rotate_vert_pos(in vec2 vert_pos, in float rotate_percent){\n"
       "\tfloat rot_rad = rotate_percent * -6.28;\n"
       "\tmat2 rot_mat;\n"
@@ -36,8 +37,8 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
       "}\n"
       "\n"
       "void main(){\n"
-      "\tint tile_x = gl_InstanceID % 4;\n"
-      "\tint tile_y = gl_InstanceID / 4;\n"
+      "\tint tile_x = gl_InstanceID % dimension;\n"
+      "\tint tile_y = gl_InstanceID / dimension;\n"
       "\tivec2 tile_pos = ivec2(tile_x, tile_y);\n"
       "\tfloat rotation = texelFetch(flow_tex, tile_pos, 0).r;\n"
       "\tif (rotation < 0.0){\n"
@@ -131,6 +132,9 @@ void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
   this->width = width;
   this->height = height;
+  glUseProgram(prog);
+  glUniform1i(glGetUniformLocation(prog, "dimension"), width);
+  glUniform1f(glGetUniformLocation(prog, "scale"), 1.0 / width);
 }
 void FlowDrawer::draw() const {
   glUseProgram(prog);
