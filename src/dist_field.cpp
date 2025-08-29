@@ -4,6 +4,8 @@
 #define GRID_DIST_NULL ((unsigned int)~(unsigned int)0)
 #define GRID_DIST_UNVISITED (((unsigned int)~(unsigned int)0) - 1)
 
+#ifndef IDX_FUNCS
+#define IDX_FUNCS
 // functions return idx if the same (should not affect output if ignored
 static unsigned int _idx_above(unsigned int width, unsigned int height,
                                unsigned int idx) {
@@ -37,6 +39,7 @@ static unsigned int _idx_right(unsigned int width, unsigned int height,
     return idx;
   }
 }
+#endif
 
 void generateDistField(const unsigned char *buffer, unsigned int width,
                        unsigned int height, unsigned int goal_x,

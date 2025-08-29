@@ -1,5 +1,6 @@
 
 #include "dist_field.hpp"
+#include "flow_field.hpp"
 #include "grid_buffer.hpp"
 #include "grid_drawer.hpp"
 #include "grid_tex.hpp"
@@ -38,6 +39,7 @@ int goal[2] = {63, 63};
 enum app_state current_app_state = APP_STATE_CREATE_GRID;
 GridBuffer *grid_buffer;
 GridBuffer *dist_grid_buffer;
+GridBuffer *flow_grid_buffer;
 GridTexture *grid_texture;
 GridTexture *dist_grid_texture;
 unsigned int *dist_field;
@@ -46,6 +48,7 @@ void app_create_grid() {
   assert(current_app_state == APP_STATE_CREATE_GRID);
   grid_buffer = new GridBuffer(size[0], size[1]);
   dist_grid_buffer = new GridBuffer(size[0], size[1]);
+  flow_grid_buffer = new GridBuffer(size[0], size[1]);
   dist_field = (unsigned int *)malloc(sizeof(unsigned int) * size[0] * size[1]);
   // if (goal[0] >= size[0])
   goal[0] = size[0] - 1;
@@ -57,6 +60,8 @@ void app_create_grid() {
   generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
                     dist_field);
   distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer);
+  generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
+  debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
 
   grid_texture = new GridTexture(size[0], size[1], grid_buffer->buffer);
   dist_grid_texture =
