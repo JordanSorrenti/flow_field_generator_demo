@@ -69,7 +69,7 @@ void generateFlowField(const unsigned int *dist_buffer, unsigned int width,
       unsigned int neighbor_idx = neighbor_idxs[neighbor_dir];
       unsigned int neighbor_dist = dist_buffer[neighbor_idx];
       if (neighbor_dist < dist) {
-        direction = DIR_VALUES[neighbor_dist];
+        direction = DIR_VALUES[neighbor_dir];
         break; // might be faster to not break?
       }
     }
