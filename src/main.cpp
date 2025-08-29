@@ -70,7 +70,6 @@ void app_update_grid() {
   distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer,
                       highest_dist);
   generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
-  debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
   flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
   grid_texture->setTexelAll(grid_buffer->buffer);
   dist_grid_texture->setTexelAll(dist_grid_buffer->buffer);
@@ -103,7 +102,6 @@ void app_create_grid() {
   distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer,
                       highest_dist);
   generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
-  debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
   flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
   grid_texture = new GridTexture(size[0], size[1], grid_buffer->buffer);
   dist_grid_texture =
@@ -189,17 +187,20 @@ void handle_grid_click(int x, int y) {
     return;
   switch (current_toolbar_state) {
   case TOOLBAR_STATE_SET_FILLED:
-    update_grid_required = true;
     grid_buffer->setValue(x, y, 255);
+    update_grid_required = true;
     break;
   case TOOLBAR_STATE_SET_UNFILLED:
-    update_grid_required = true;
     grid_buffer->setValue(x, y, 0);
+    update_grid_required = true;
     break;
   case TOOLBAR_STATE_SET_GOAL:
+    goal[0] = x;
+    goal[1] = y;
+    update_grid_required = true;
     break;
   };
-  printf("Clicked pos [%d, %d]\n", x, y);
+  // printf("Clicked pos [%d, %d]\n", x, y);
 }
 
 int screen_width = 720, screen_height = 480;
