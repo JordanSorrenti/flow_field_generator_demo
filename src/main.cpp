@@ -63,7 +63,7 @@ void app_update_grid() {
   generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
                     dist_field);
   unsigned int highest_dist = 0;
-  for (unsigned int i = 0; i < (size[0] * size[1]); i++) {
+  for (unsigned int i = 0; i < (unsigned int)(size[0] * size[1]); i++) {
     unsigned int dist = dist_field[i];
     if (dist != GRID_DIST_NULL && dist != GRID_DIST_UNVISITED) {
       if (dist > highest_dist)
@@ -95,7 +95,7 @@ void app_create_grid() {
   generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
                     dist_field);
   unsigned int highest_dist = 0;
-  for (unsigned int i = 0; i < (size[0] * size[1]); i++) {
+  for (unsigned int i = 0; i < (unsigned int)(size[0] * size[1]); i++) {
     unsigned int dist = dist_field[i];
     if (dist != GRID_DIST_NULL && dist != GRID_DIST_UNVISITED) {
       if (dist > highest_dist)
