@@ -331,6 +331,7 @@ void main_loop() {
     }
     if (camera_updated) {
       gdraw->changeCamera(zoom, offset);
+      flow_drawer->updateCamera(zoom, offset);
     }
   }
   glViewport(0, 0, screen_width, screen_height);

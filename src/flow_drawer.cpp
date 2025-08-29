@@ -20,6 +20,8 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
       "uniform float scale;\n"
       "uniform sampler2D flow_tex;\n"
       "uniform int dimension;\n"
+      "uniform vec2 zoom;\n"
+      "uniform vec2 offset;\n"
       "vec2 rotate_vert_pos(in vec2 vert_pos, in float rotate_percent){\n"
       "\tfloat rot_rad = rotate_percent * -6.28;\n"
       "\tmat2 rot_mat;\n"
@@ -47,8 +49,8 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
       "\t\tvec2 rotated_vert_pos = rotate_vert_pos(vert_pos, rotation);\n"
       "\t\tvec2 scaled_vert_pos = rotated_vert_pos * vec2(scale);\n"
       "\t\tvec2 translated_vert_pos = scaled_vert_pos + centre_of_tile(scale, "
-      "tile_pos);\n"
-      "\t\tgl_Position = vec4(translated_vert_pos, 0.0, 1.0);\n"
+      "tile_pos) - (offset * 2);\n"
+      "\t\tgl_Position = vec4(translated_vert_pos * zoom, 0.0, 1.0);\n"
       "\t}\n"
       "}\n";
 
@@ -114,9 +116,24 @@ FlowDrawer::FlowDrawer() {
   glGenTextures(1, &flow_tex);
   width = 0;
   height = 0;
+  zoom[0] = 1.0;
+  zoom[1] = 1.0;
+  glUniform2f(glGetUniformLocation(prog, "zoom"), zoom[0], zoom[1]);
+  glUniform2f(glGetUniformLocation(prog, "offset"), offset[0], offset[1]);
 }
 
 FlowDrawer::~FlowDrawer() {}
+
+void FlowDrawer::updateCamera(float zoom[2], float offset[2]) {
+  glUseProgram(prog);
+  glUniform2f(glGetUniformLocation(prog, "zoom"), zoom[0], zoom[1]);
+  glUniform2f(glGetUniformLocation(prog, "offset"), offset[0], offset[1]);
+  this->zoom[0] = zoom[0];
+  this->zoom[1] = zoom[1];
+  this->offset[0] = offset[0];
+  this->offset[1] = offset[1];
+}
+
 void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
                                    unsigned int width, unsigned int height) {
   // assume that invalid direction is negative, all valid values are positive
@@ -136,6 +153,7 @@ void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
   glUniform1i(glGetUniformLocation(prog, "dimension"), width);
   glUniform1f(glGetUniformLocation(prog, "scale"), 1.0 / width);
 }
+
 void FlowDrawer::draw() const {
   glUseProgram(prog);
   glBindVertexArray(vao);
