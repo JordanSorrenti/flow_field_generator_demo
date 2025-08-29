@@ -209,7 +209,7 @@ void handle_grid_click(int x, int y) {
     update_grid_required = true;
     break;
   };
-  // printf("Clicked pos [%d, %d]\n", x, y);
+  printf("Clicked pos [%d, %d]\n", x, y);
 }
 
 int screen_width = 720, screen_height = 480;
@@ -299,11 +299,34 @@ void main_loop() {
         ;
       else if (current_app_state == APP_STATE_VIEW_GRID) {
         if (event.button.button & SDL_BUTTON_LMASK) {
+          // convert screen coord to camera coord
+          // to unorm
+          float cam_x = event.button.x / screen_width;
+          float cam_y = event.button.y / screen_height;
+          // y from sdl is pos-down, we want pos-up
+          cam_y = 1.0 - cam_y;
+
+          // apply offset
+          cam_x -= offset[0];
+          cam_y -= offset[1];
+
+          // to snorm
+          cam_x = 2.0 * cam_x - 1.0;
+          cam_y = 2.0 * cam_y - 1.0;
+
+          // scale
+          cam_x *= zoom[0];
+          cam_y *= zoom[1];
+
+          // back to unorm
+          cam_x += zoom[0];
+          cam_y += zoom[1];
+
           // convert screen coord to grid
-          int x = (event.button.x / screen_width) * size[0];
-          int y = (event.button.y / screen_height) * size[1];
+          int x = cam_x * size[0];
+          int y = cam_y * size[1];
           // y is upside down, flip
-          y = size[1] - y - 1;
+          // y = size[1] - y - 1;
           handle_grid_click(x, y);
         }
       }
