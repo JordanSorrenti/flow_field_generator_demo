@@ -35,10 +35,16 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
       "}\n"
       "\n"
       "void main(){\n"
+      //"\tivec2 tile_pos = ivec2(mod(gl_InstanceID, 4i), gl_InstanceID /
+      // 4i);\n"
+      //"\tint tile_x = mod(gl_InstanceID, 4);\n"
+      "\tint tile_x = gl_InstanceID % 4;\n"
+      "\tint tile_y = gl_InstanceID / 4;\n"
+      "\tivec2 tile_pos = ivec2(tile_x, tile_y);\n"
       "\tvec2 rotated_vert_pos = rotate_vert_pos(vert_pos, rotation);\n"
       "\tvec2 scaled_vert_pos = rotated_vert_pos * vec2(scale);\n"
       "\tvec2 translated_vert_pos = scaled_vert_pos + centre_of_tile(scale, "
-      "ivec2(3, 1));\n"
+      "tile_pos);\n"
       "\tgl_Position = vec4(translated_vert_pos, 0.0, 1.0);\n"
       "}\n";
 
@@ -111,5 +117,5 @@ void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
 void FlowDrawer::draw() const {
   glUseProgram(prog);
   glBindVertexArray(vao);
-  glDrawArrays(GL_TRIANGLES, 0, 9);
+  glDrawArraysInstanced(GL_TRIANGLES, 0, 9, 16);
 }
