@@ -79,7 +79,8 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
       unsigned int neighbor_val = out_buffer[neighbor_idx];
       if (neighbor_val != GRID_DIST_NULL && neighbor_val > next_val) {
         out_buffer[neighbor_idx] = next_val;
-        idx_queue[coord_back_idx++] = neighbor_idx;
+        idx_queue[coord_back_idx] = neighbor_idx;
+        coord_back_idx = (coord_back_idx + 1) % idx_queue_size;
       }
     }
   }
