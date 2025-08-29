@@ -45,6 +45,8 @@ GridTexture *grid_texture;
 GridTexture *dist_grid_texture;
 unsigned int *dist_field;
 FlowDrawer *flow_drawer;
+bool show_dist_field = true;
+bool show_flow_field = true;
 
 void app_create_grid() {
   assert(current_app_state == APP_STATE_CREATE_GRID);
@@ -61,7 +63,16 @@ void app_create_grid() {
   grid_buffer->clearRect(1, 1, size[0] - 2, size[1] - 2, 255);
   generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
                     dist_field);
-  distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer);
+  unsigned int highest_dist = 0;
+  for (unsigned int i = 0; i < (size[0] * size[1]); i++) {
+    unsigned int dist = dist_field[i];
+    if (dist != GRID_DIST_NULL && dist != GRID_DIST_UNVISITED) {
+      if (dist > highest_dist)
+        highest_dist = dist;
+    }
+  }
+  distFieldToByteGrid(dist_field, size[0], size[1], dist_grid_buffer->buffer,
+                      highest_dist);
   generateFlowField(dist_field, size[0], size[1], flow_grid_buffer->buffer);
   debugPrintFlowField(flow_grid_buffer->buffer, size[0], size[1]);
   flow_drawer->updateFlowTexture(flow_grid_buffer->buffer, size[0], size[1]);
@@ -108,6 +119,8 @@ void imgui_view_window() {
     ImGui::End();
     return;
   }
+  ImGui::Checkbox("show dist field", &show_dist_field);
+  ImGui::Checkbox("show flow field", &show_flow_field);
   if (ImGui::Button("Exit")) {
     app_destroy_grid();
   }
@@ -232,14 +245,14 @@ void main_loop() {
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   if (current_app_state == APP_STATE_VIEW_GRID) {
     if (grid_texture != 0) {
-      gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0);
+      gdraw->changeColors(0.0, 0.0, 0.0, 1.0, 0.8, 0.8, 0.8, 1.0);
       gdraw->draw(grid_texture->texture);
     }
-    if (dist_grid_texture != 0) {
+    if (show_dist_field && dist_grid_texture != 0) {
       gdraw->changeColors(1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0);
       gdraw->draw(dist_grid_texture->texture);
     }
-    if (flow_drawer->width != 0) {
+    if (show_flow_field && flow_drawer->width != 0) {
       flow_drawer->draw();
     }
   }
