@@ -154,6 +154,15 @@ int main() {
   gdraw = new GridDrawer();
 
   flow_drawer = new FlowDrawer();
+  {
+    unsigned char flow_buffer[16] = {
+        DIR_VALUES[0], DIR_VALUES[1], DIR_VALUES[2], DIR_VALUES[3],
+        DIR_INVALID,   DIR_INVALID,   DIR_INVALID,   DIR_INVALID,
+        DIR_VALUES[0], DIR_VALUES[1], DIR_VALUES[2], DIR_VALUES[3],
+        DIR_INVALID,   DIR_INVALID,   DIR_INVALID,   DIR_INVALID,
+    };
+    flow_drawer->updateFlowTexture(flow_buffer, 4, 4);
+  }
 
   /*
     // debug draw

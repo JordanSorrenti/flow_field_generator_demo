@@ -16,10 +16,11 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
 #endif
 
       "in vec2 vert_pos;\n"
-      "const float rotation = -0.25;\n"
+      //"const float rotation = -0.25;\n"
       "const float scale = 0.25;\n"
+      "uniform sampler2D flow_tex;\n"
       "vec2 rotate_vert_pos(in vec2 vert_pos, in float rotate_percent){\n"
-      "\tfloat rot_rad = rotation * 6.28;\n"
+      "\tfloat rot_rad = rotate_percent * -6.28;\n"
       "\tmat2 rot_mat;\n"
       "\trot_mat[0] = vec2(cos(rot_rad), sin(rot_rad));\n"
       "\trot_mat[1] = vec2(-sin(rot_rad), cos(rot_rad));\n"
@@ -35,17 +36,19 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
       "}\n"
       "\n"
       "void main(){\n"
-      //"\tivec2 tile_pos = ivec2(mod(gl_InstanceID, 4i), gl_InstanceID /
-      // 4i);\n"
-      //"\tint tile_x = mod(gl_InstanceID, 4);\n"
       "\tint tile_x = gl_InstanceID % 4;\n"
       "\tint tile_y = gl_InstanceID / 4;\n"
       "\tivec2 tile_pos = ivec2(tile_x, tile_y);\n"
-      "\tvec2 rotated_vert_pos = rotate_vert_pos(vert_pos, rotation);\n"
-      "\tvec2 scaled_vert_pos = rotated_vert_pos * vec2(scale);\n"
-      "\tvec2 translated_vert_pos = scaled_vert_pos + centre_of_tile(scale, "
+      "\tfloat rotation = texelFetch(flow_tex, tile_pos, 0).r;\n"
+      "\tif (rotation < 0.0){\n"
+      "\t\tgl_Position = vec4(0.0);\n"
+      "\t} else {\n"
+      "\t\tvec2 rotated_vert_pos = rotate_vert_pos(vert_pos, rotation);\n"
+      "\t\tvec2 scaled_vert_pos = rotated_vert_pos * vec2(scale);\n"
+      "\t\tvec2 translated_vert_pos = scaled_vert_pos + centre_of_tile(scale, "
       "tile_pos);\n"
-      "\tgl_Position = vec4(translated_vert_pos, 0.0, 1.0);\n"
+      "\t\tgl_Position = vec4(translated_vert_pos, 0.0, 1.0);\n"
+      "\t}\n"
       "}\n";
 
   const char *frag_str =
@@ -83,7 +86,7 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
     glUseProgram(prog);
     glDeleteShader(vshad);
     glDeleteShader(fshad);
-    // glUniform1i(glGetUniformLocation(prog, "grid_tex"), 0);
+    glUniform1i(glGetUniformLocation(prog, "flow_tex"), 0);
   }
 
   glGenVertexArrays(1, &vao);
@@ -107,15 +110,32 @@ static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
 
 FlowDrawer::FlowDrawer() {
   setup_flow_gl(prog, vbo, vao);
-  width = 4;
-  height = 4;
+  glGenTextures(1, &flow_tex);
+  width = 0;
+  height = 0;
 }
 
 FlowDrawer::~FlowDrawer() {}
 void FlowDrawer::updateFlowTexture(unsigned char *flow_buffer,
-                                   unsigned int width, unsigned int height) {}
+                                   unsigned int width, unsigned int height) {
+  // assume that invalid direction is negative, all valid values are positive
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, flow_tex);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+  // glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, width, height, GL_RED, GL_BYTE,
+  //                 flow_buffer);
+  glTexImage2D(GL_TEXTURE_2D, 0, GL_R8_SNORM, width, height, 0, GL_RED, GL_BYTE,
+               flow_buffer);
+  glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+  this->width = width;
+  this->height = height;
+}
 void FlowDrawer::draw() const {
   glUseProgram(prog);
   glBindVertexArray(vao);
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, flow_tex);
   glDrawArraysInstanced(GL_TRIANGLES, 0, 9, 16);
 }

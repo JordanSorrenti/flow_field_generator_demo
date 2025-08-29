@@ -1,16 +1,6 @@
 #include "flow_field.hpp"
 #include <cstdio>
 
-#define GRID_DIST_NULL ((unsigned int)~(unsigned int)0)
-#define GRID_DIST_UNVISITED (((unsigned int)~(unsigned int)0) - 1)
-const unsigned char DIR_INVALID = 1 << 7; // leftmost bit set
-const unsigned char DIR_VALUES[4] = {
-    3 << 5, // left
-    1 << 5, // right
-    0,      // above
-    2 << 5, // below
-};
-
 #ifndef IDX_FUNCS
 #define IDX_FUNCS
 // functions return idx if the same (should not affect output if ignored
