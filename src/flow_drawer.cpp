@@ -7,29 +7,40 @@
 static void setup_flow_gl(unsigned int &prog, unsigned int &vbo,
                           unsigned int &vao) {
 
-  const char *vert_str = ""
+  const char *vert_str =
+      ""
 #ifdef __EMSCRIPTEN__
-                         "#version 300 es\n"
+      "#version 300 es\n"
 #else
-                         "#version 330 core\n"
+      "#version 330 core\n"
 #endif
 
-                         "in vec2 vert_pos;\n"
-                         "const float rotation = -0.25;\n"
-                         //"out vec2 uv;\n"
-                         "void main(){\n"
-                         "\tfloat rot_rad = rotation * 6.28;\n"
-                         "\tmat2 rot_mat;\n"
-                         "\trot_mat[0] = vec2(cos(rot_rad), sin(rot_rad));\n"
-                         "\trot_mat[1] = vec2(-sin(rot_rad), cos(rot_rad));\n"
-                         "\tvec2 rotated_vert_pos = rot_mat * vert_pos;\n"
-                         //"\tuv = vert_uv;\n"
-                         /*
- "\tgl_Position = vec4((vert_uv * "
- "vec2(2.0,2.0))-vec2(1.0,1.0), 0.0, 1.0);\n"
-                         */
-                         "\tgl_Position = vec4(rotated_vert_pos, 0.0, 1.0);\n"
-                         "}\n";
+      "in vec2 vert_pos;\n"
+      "const float rotation = -0.25;\n"
+      "const float scale = 0.25;\n"
+      "vec2 rotate_vert_pos(in vec2 vert_pos, in float rotate_percent){\n"
+      "\tfloat rot_rad = rotation * 6.28;\n"
+      "\tmat2 rot_mat;\n"
+      "\trot_mat[0] = vec2(cos(rot_rad), sin(rot_rad));\n"
+      "\trot_mat[1] = vec2(-sin(rot_rad), cos(rot_rad));\n"
+      "\tvec2 rotated_vert_pos = rot_mat * vert_pos;\n"
+      "\t return rotated_vert_pos;\n"
+      "}\n"
+      "\n"
+      "vec2 centre_of_tile(in float scale, in ivec2 tile_pos){\n"
+      // 1 / scale is width/height
+      "\tfloat x = scale * float(tile_pos.x) * 2.0 - 1.0 + (1.0 * scale);\n"
+      "\tfloat y = scale * float(tile_pos.y) * 2.0 - 1.0 + (1.0 * scale);\n"
+      "\treturn vec2(x, y);\n"
+      "}\n"
+      "\n"
+      "void main(){\n"
+      "\tvec2 rotated_vert_pos = rotate_vert_pos(vert_pos, rotation);\n"
+      "\tvec2 scaled_vert_pos = rotated_vert_pos * vec2(scale);\n"
+      "\tvec2 translated_vert_pos = scaled_vert_pos + centre_of_tile(scale, "
+      "ivec2(3, 1));\n"
+      "\tgl_Position = vec4(translated_vert_pos, 0.0, 1.0);\n"
+      "}\n";
 
   const char *frag_str =
       ""
