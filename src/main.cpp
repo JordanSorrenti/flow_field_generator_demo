@@ -118,6 +118,7 @@ void app_destroy_grid() {
 
   delete grid_buffer;
   delete dist_grid_buffer;
+  delete flow_grid_buffer;
   delete grid_texture;
   delete dist_grid_texture;
   free(dist_field);

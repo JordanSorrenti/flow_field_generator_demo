@@ -49,7 +49,7 @@ void generateDistField(const unsigned char *buffer, unsigned int width,
   const unsigned int idx_queue_size = MAX_GRID_DIM * 2;
   unsigned int idx_queue[idx_queue_size];
   unsigned int coord_front_idx = 0;
-  unsigned int coord_back_idx = coord_front_idx + 1;
+  unsigned int coord_back_idx = 0;
 
   unsigned int goal_idx = goal_y * width + goal_x;
   idx_queue[coord_back_idx++] = goal_idx;

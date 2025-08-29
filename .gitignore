@@ -1,5 +1,6 @@
 .cache
 build
 build_web
+build_debug
 compile_commands.json
 imgui.ini
