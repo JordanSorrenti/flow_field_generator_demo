@@ -54,8 +54,10 @@ void generateFlowField(const unsigned int *dist_buffer, unsigned int width,
   for (unsigned int idx = 0; idx < idx_count; idx++) {
     unsigned int dist = dist_buffer[idx];
     // early check that tile is valid (not null or no path)
-    if (dist == GRID_DIST_NULL || dist == GRID_DIST_UNVISITED)
+    if (dist == GRID_DIST_NULL || dist == GRID_DIST_UNVISITED) {
+      out_buffer[idx] = DIR_INVALID;
       continue;
+    }
     unsigned char direction = DIR_INVALID;
     unsigned int neighbor_idxs[4] = {
         _idx_left(width, height, idx),
