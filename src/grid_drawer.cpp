@@ -14,9 +14,12 @@ static void setup_grid_gl(unsigned int &prog, unsigned int &vbo,
 
                          "in vec2 vert_uv;\n"
                          "out vec2 uv;\n"
+                         "uniform vec2 zoom;\n"
+                         "uniform vec2 offset;\n"
                          "void main(){\n"
                          "\tuv = vert_uv;\n"
-                         "\tgl_Position = vec4((vert_uv * "
+                         "\tvec2 pos = vert_uv - offset;\n"
+                         "\tgl_Position = vec4((pos * "
                          "vec2(2.0,2.0))-vec2(1.0,1.0), 0.0, 1.0);\n"
                          "}\n";
 
@@ -96,6 +99,15 @@ GridDrawer::~GridDrawer() {
   glDeleteBuffers(1, &vbo);
 }
 
+void GridDrawer::changeCamera(float zoom[2], float offset[2]) {
+  glUseProgram(prog);
+  glUniform2f(glGetUniformLocation(prog, "zoom"), zoom[0], zoom[1]);
+  glUniform2f(glGetUniformLocation(prog, "offset"), offset[0], offset[1]);
+  this->zoom[0] = zoom[0];
+  this->zoom[1] = zoom[1];
+  this->offset[0] = offset[0];
+  this->offset[1] = offset[1];
+}
 void GridDrawer::changeColors(float alive_r, float alive_g, float alive_b,
                               float alive_a, float dead_r, float dead_g,
                               float dead_b, float dead_a) {

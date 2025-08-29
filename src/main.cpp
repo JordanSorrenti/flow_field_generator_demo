@@ -55,6 +55,9 @@ FlowDrawer *flow_drawer;
 bool show_dist_field = true;
 bool show_flow_field = true;
 bool update_grid_required;
+bool camera_updated = false;
+float zoom[2] = {1.0, 1.0};
+float offset[2] = {0.0, 0.0};
 
 void app_update_grid() {
   generateDistField(grid_buffer->buffer, size[0], size[1], goal[0], goal[1],
@@ -165,6 +168,12 @@ void imgui_view_window() {
   }
   ImGui::Checkbox("show dist field", &show_dist_field);
   ImGui::Checkbox("show flow field", &show_flow_field);
+  if (ImGui::InputFloat2("zoom", zoom)) {
+    camera_updated = true;
+  }
+  if (ImGui::InputFloat2("offset", offset)) {
+    camera_updated = true;
+  }
   if (ImGui::Button("Exit")) {
     app_destroy_grid();
   }
@@ -319,6 +328,9 @@ void main_loop() {
   if (current_app_state == APP_STATE_VIEW_GRID) {
     if (update_grid_required) {
       app_update_grid();
+    }
+    if (camera_updated) {
+      gdraw->changeCamera(zoom, offset);
     }
   }
   glViewport(0, 0, screen_width, screen_height);
