@@ -35,9 +35,16 @@ enum app_state {
   APP_STATE_VIEW_GRID,
 };
 
+enum toolbar_state {
+  TOOLBAR_STATE_SET_FILLED,
+  TOOLBAR_STATE_SET_UNFILLED,
+  TOOLBAR_STATE_SET_GOAL,
+};
+
 int size[2] = {64, 64};
 int goal[2] = {63, 63};
 enum app_state current_app_state = APP_STATE_CREATE_GRID;
+enum toolbar_state current_toolbar_state = TOOLBAR_STATE_SET_FILLED;
 GridBuffer *grid_buffer;
 GridBuffer *dist_grid_buffer;
 GridBuffer *flow_grid_buffer;
@@ -114,7 +121,23 @@ void imgui_create_window() {
   }
   ImGui::End();
 }
+
+void imgui_view_toolbar() {
+  if (!ImGui::Begin("View toolbar")) {
+    ImGui::End();
+    return;
+  }
+  ImGui::RadioButton("set filled", (int *)&current_toolbar_state,
+                     TOOLBAR_STATE_SET_FILLED);
+  ImGui::RadioButton("set unfilled", (int *)&current_toolbar_state,
+                     TOOLBAR_STATE_SET_UNFILLED);
+  ImGui::RadioButton("set goal", (int *)&current_toolbar_state,
+                     TOOLBAR_STATE_SET_GOAL);
+  ImGui::End();
+}
+
 void imgui_view_window() {
+  imgui_view_toolbar();
   if (!ImGui::Begin("View window")) {
     ImGui::End();
     return;
@@ -136,6 +159,20 @@ void imgui_app_state() {
     imgui_view_window();
     break;
   }
+}
+
+void handle_grid_click(int x, int y) {
+  if (current_app_state != APP_STATE_VIEW_GRID)
+    return;
+  switch (current_toolbar_state) {
+  case TOOLBAR_STATE_SET_FILLED:
+    break;
+  case TOOLBAR_STATE_SET_UNFILLED:
+    break;
+  case TOOLBAR_STATE_SET_GOAL:
+    break;
+  };
+  printf("Clicked pos [%d, %d]\n", x, y);
 }
 
 int screen_width = 720, screen_height = 480;
@@ -219,6 +256,18 @@ void main_loop() {
     case SDL_EVENT_WINDOW_RESIZED:
       screen_width = event.window.data1;
       screen_height = event.window.data2;
+      break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+      if (current_app_state == APP_STATE_VIEW_GRID) {
+        if (event.button.button & SDL_BUTTON_LMASK) {
+          // convert screen coord to grid
+          int x = (event.button.x / screen_width) * size[0];
+          int y = (event.button.y / screen_height) * size[1];
+          // y is upside down, flip
+          y = size[1] - y - 1;
+          handle_grid_click(x, y);
+        }
+      }
       break;
     case SDL_EVENT_QUIT:
 #ifdef __EMSCRIPTEN__
